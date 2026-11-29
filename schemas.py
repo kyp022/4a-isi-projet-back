@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -111,3 +111,10 @@ class ReservationItemIn(BaseModel):
 class ReservationCreate(BaseModel):
     pickup_date: date
     items: list[ReservationItemIn] = Field(min_length=1)
+
+
+ReservationStatus = Literal["en_attente", "recuperee", "annulee", "non_honoree"]
+
+
+class ReservationStatusUpdate(BaseModel):
+    status: ReservationStatus
