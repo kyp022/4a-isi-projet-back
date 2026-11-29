@@ -1,7 +1,24 @@
-from fastapi import FastAPI, APIRouter
+from datetime import date
+from fastapi import FastAPI, APIRouter, status
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="Pol-eat-heck API", version="0.1a")
+from schemas import (
+    BlockUserIn,
+    ClosureCreate,
+    ClosureOut,
+    LoginIn,
+    LoginOut,
+    MenuCreate,
+    PasswordChangeIn,
+    ProductCreate,
+    ProductOut,
+    ProductUpdate,
+    RegisterIn,
+    RegisterOut,
+    ReservationCreate,
+)
+
+app = FastAPI(title="Pol-eat-heck API", version="0.2a")
 
 app.add_middleware(
     CORSMiddleware,
@@ -14,34 +31,51 @@ app.add_middleware(
 router = APIRouter()
 
 
+
 @router.get("/", summary="Afficher la version de l'API")
 async def home():
-    return {"version": "0.1a"}
+    return {"version": "0.2a"}
 
 
 
-@router.post("/register", summary="Créer un compte utilisateur (mot de passe aléatoire)")
-async def register(username: str):
-    return {"id": 1, "username": username, "generated_password": "aB9x#kL2pQ", "role": "user"}
+@router.post(
+    "/register",
+    summary="Créer un compte utilisateur (mot de passe aléatoire)",
+    response_model=RegisterOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def register(payload: RegisterIn):
+    return {
+        "id": 1,
+        "username": payload.username,
+        "generated_password": "aB9x#kL2pQ",
+        "role": "user",
+    }
 
 
-@router.post("/login", summary="Connexion utilisateur")
-async def login(username: str, password: str):
-    return {"id": 1, "username": username, "role": "user", "is_blocked": False}
+@router.post("/login", summary="Connexion utilisateur", response_model=LoginOut)
+async def login(payload: LoginIn):
+    return {
+        "id": 1,
+        "username": payload.username,
+        "role": "user",
+        "is_blocked": False,
+        "token": "mock-token",
+    }
 
 
 @router.patch("/users/password", summary="Modifier son mot de passe")
-async def change_password():
+async def change_password(payload: PasswordChangeIn):
     return {"message": "Mot de passe mis à jour"}
 
 
-@router.patch("/admin/users/{uid}/block", summary="Bloquer un compte utilisateur")
-async def block_user(uid: int):
-    return {"id": uid, "is_blocked": True}
+@router.patch("/admin/users/{uid}/block", summary="Bloquer ou débloquer un compte utilisateur")
+async def block_user(uid: int, payload: BlockUserIn = BlockUserIn()):
+    return {"id": uid, "is_blocked": payload.is_blocked}
 
 
 
-@router.get("/products", summary="Lister les produits (accès public)")
+@router.get("/products", summary="Lister les produits (accès public)", response_model=list[ProductOut])
 async def list_products():
     return [
         {
@@ -65,20 +99,24 @@ async def list_products():
     ]
 
 
-@router.post("/admin/products", summary="Créer un produit")
-async def create_product():
-    return {"id": 3, "message": "Produit créé (mock)"}
+@router.post(
+    "/admin/products",
+    summary="Créer un produit",
+    response_model=ProductOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_product(payload: ProductCreate):
+    return {"id": 3, **payload.model_dump(), "is_active": True}
 
 
 @router.patch("/admin/products/{pid}", summary="Modifier un produit ou son stock")
-async def update_product(pid: int):
-    return {"id": pid, "message": "Produit mis à jour (mock)"}
+async def update_product(pid: int, payload: ProductUpdate):
+    return {"id": pid, "updated_fields": payload.model_dump(exclude_unset=True)}
 
 
 @router.delete("/admin/products/{pid}", summary="Désactiver un produit")
 async def delete_product(pid: int):
     return {"id": pid, "is_active": False}
-
 
 
 @router.get("/menus", summary="Lister les menus (accès public)")
@@ -117,9 +155,13 @@ async def list_menus():
     ]
 
 
-@router.post("/admin/menus", summary="Créer un menu et ses disponibilités")
-async def create_menu():
-    return {"id": 3, "message": "Menu créé (mock)"}
+@router.post(
+    "/admin/menus",
+    summary="Créer un menu et ses disponibilités",
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_menu(payload: MenuCreate):
+    return {"id": 3, **payload.model_dump(), "is_active": True}
 
 
 @router.delete("/admin/menus/{mid}", summary="Désactiver un menu")
@@ -127,28 +169,41 @@ async def delete_menu(mid: int):
     return {"id": mid, "is_active": False}
 
 
-
-@router.get("/closures", summary="Lister les jours de fermeture (accès public)")
+@router.get("/closures", summary="Lister les jours de fermeture (accès public)", response_model=list[ClosureOut])
 async def list_closures():
     return [
-        {"closed_date": "2026-12-25", "reason": "Noël"},
+        {"closed_date": date(2026, 12, 25), "reason": "Noël"},
     ]
 
 
-@router.post("/admin/closures", summary="Ajouter un jour de fermeture")
-async def create_closure():
-    return {"closed_date": "2026-12-25", "reason": "Noël", "message": "Jour de fermeture ajouté (mock)"}
+@router.post(
+    "/admin/closures",
+    summary="Ajouter un jour de fermeture",
+    response_model=ClosureOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_closure(payload: ClosureCreate):
+    return payload
 
 
 @router.delete("/admin/closures/{closed_date}", summary="Supprimer un jour de fermeture")
-async def delete_closure(closed_date: str):
+async def delete_closure(closed_date: date):
     return {"closed_date": closed_date, "deleted": True}
 
 
 
-@router.post("/reservations", summary="Passer une réservation à l'avance (utilisateur connecté)")
-async def create_reservation():
-    return {"id": 1, "status": "confirmed", "message": "Réservation enregistrée (mock)"}
+@router.post(
+    "/reservations",
+    summary="Passer une réservation à l'avance (utilisateur connecté)",
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_reservation(payload: ReservationCreate):
+    return {
+        "id": 1,
+        "pickup_date": payload.pickup_date,
+        "status": "confirmed",
+        "items": [item.model_dump() for item in payload.items],
+    }
 
 
 @router.get("/reservations", summary="Consulter ses réservations (utilisateur connecté)")
