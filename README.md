@@ -30,13 +30,16 @@ source .venv/Scripts/activate
 # PowerShell :
 # .\.venv\Scripts\Activate.ps1
 
-# 3. Installer les dépendances
+# 3. Installer les dépendances (FastAPI + SQLModel)
 pip install -r requirements.txt
 
-# 4. (Optionnel) Créer un compte administrateur en CLI uniquement
+# 4. Configurer la base SQLite (.env)
+cp .env.example .env
+
+# 5. (Optionnel) Créer un compte administrateur en CLI uniquement
 python create_admin.py admin monMotDePasse
 
-# 5. Lancer le serveur FastAPI en mode développement
+# 6. Lancer le serveur FastAPI en mode développement (crée les tables SQLite automatiquement)
 fastapi dev
 ```
 
@@ -51,11 +54,12 @@ fastapi dev
 |---|---|
 | `main.py` | Application FastAPI, configuration CORS et toutes les routes `/api/...` |
 | `schemas.py` | Modèles Pydantic (`BaseModel`) de validation des requêtes et réponses JSON |
-| `auth.py` | Génération/hachage des mots de passe (`PBKDF2-SHA256`), tokens Bearer et dépendances FastAPI (`get_current_user`, `require_active_user`, `require_admin`) |
-| `store.py` | Stockage temporaire en mémoire (aligné sur le schéma SQLite de Ralph) et règles métier (disponibilités, formatage) |
+| `auth.py` | Génération/hachage des mots de passe (`PBKDF2-SHA256`), tokens Bearer, accès table `users` SQLite et dépendances FastAPI (`get_current_user`, `require_active_user`, `require_admin`) |
+| `store.py` | Couche d'accès SQLModel / SQLite (produits, menus, fermetures, réservations) + traduction des statuts/jours entre BDD et Front |
+| `db/` | Modèles SQLModel (`models.py`) et moteur SQLite (`database.py`) issus du dépôt `4a-isi-projet-db` de Ralph |
 | `create_admin.py` | Script CLI permettant de créer un compte administrateur hors HTTP |
 | `pyproject.toml` | Déclaration du point d'entrée FastAPI (`main:app`) |
-| `requirements.txt` | Dépendances Python (`fastapi[standard]`) |
+| `requirements.txt` | Dépendances Python (`fastapi[standard]`, `sqlmodel`) |
 
 ---
 
