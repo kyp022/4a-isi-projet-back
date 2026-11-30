@@ -70,6 +70,7 @@ Les statuts de réservation utilisés sont : `en_attente`, `recuperee`, `annulee
 | `POST` | `/api/register` | Public | Créer un compte (renvoie un mot de passe aléatoire une seule fois) |
 | `POST` | `/api/login` | Public | Connexion (`username` + `password`) et obtention du token Bearer |
 | `PATCH` | `/api/users/password` | Utilisateur connecté | Modifier son mot de passe |
+| `GET` | `/api/admin/users` | Admin | Lister les utilisateurs (id, username, role, is_blocked) |
 | `PATCH` | `/api/admin/users/{uid}/block` | Admin | Bloquer ou débloquer un compte utilisateur |
 | `GET` | `/api/products` | Public | Lister les produits (prix en centimes `price_cents`, stock) |
 | `POST` | `/api/admin/products` | Admin | Créer un produit |

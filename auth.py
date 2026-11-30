@@ -82,6 +82,11 @@ def find_user_by_id(user_id: int) -> Optional[dict]:
     return None
 
 
+def get_all_users() -> list[dict]:
+    load_users()
+    return users_db
+
+
 def create_user(username: str, password: str, role: str = "user") -> dict:
     """Crée un utilisateur avec son mot de passe haché et le persiste dans users.json."""
     global _next_user_id

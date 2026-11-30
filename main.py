@@ -8,6 +8,7 @@ from auth import (
     find_user_by_id,
     find_user_by_username,
     generate_random_password,
+    get_all_users,
     get_current_user,
     hash_password,
     require_active_user,
@@ -30,6 +31,7 @@ from schemas import (
     RegisterOut,
     ReservationCreate,
     ReservationStatusUpdate,
+    UserOut,
 )
 from store import (
     closures_db,
@@ -126,6 +128,12 @@ async def change_password(
     current_user["password_hash"] = hash_password(payload.new_password)
     save_users()
     return {"message": "Mot de passe mis à jour"}
+
+
+#liste tous les utilisateurs (sans exposer les hashs de mots de passe)
+@router.get("/admin/users", summary="Lister les utilisateurs (admin)", response_model=list[UserOut])
+async def list_users(_admin: dict = Depends(require_admin)):
+    return get_all_users()
 
 
 #bloque ou débloque un compte utilisateur (empêche les réservations)

@@ -38,6 +38,13 @@ class BlockUserIn(BaseModel):
     is_blocked: bool = True
 
 
+class UserOut(BaseModel):
+    id: int
+    username: str
+    role: str
+    is_blocked: bool
+
+
 # --- Produits ---
 
 class ProductCreate(BaseModel):
