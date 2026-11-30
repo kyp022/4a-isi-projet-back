@@ -111,7 +111,7 @@ def create_session_token(user_id: int) -> str:
     return token
 
 
-# --- Dépendances FastAPI (Depends) ---
+# Dépendances FastAPI (Depends) 
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),

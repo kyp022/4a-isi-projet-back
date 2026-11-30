@@ -16,7 +16,7 @@ from db.models import (
     User,
 )
 
-# Traduction entre les statuts FR (Front / API) et EN (contrainte CHECK de Ralph en BDD)
+# Traduction entre les statuts français (Front / API) et anglais
 STATUS_TO_DB = {
     "en_attente": "pending",
     "recuperee": "collected",
@@ -31,7 +31,7 @@ def init_db() -> None:
     SQLModel.metadata.create_all(engine)
 
 
-# --- Helpers de formatage ---
+# Helpers de formatage 
 
 def _product_to_dict(p: Product) -> dict:
     return {
@@ -62,7 +62,6 @@ def _menu_to_dict(session: Session, menu: Menu) -> dict:
     availability = []
     for rule in rules:
         if rule.weekday is not None:
-            # BDD Ralph : 0..6 -> API/Front Zyad : 1..7
             availability.append({"weekday": rule.weekday + 1})
         else:
             availability.append(
@@ -166,7 +165,7 @@ def deactivate_product_db(pid: int) -> Optional[dict]:
         return {"id": product.id, "is_active": False}
 
 
-# --- Menus ---
+# Menus 
 
 def list_menus_db() -> list[dict]:
     with Session(engine) as session:
@@ -199,7 +198,7 @@ def create_menu_db(name: str, description: str, price_cents: int, products: list
 
         menu = Menu(name=name, description=description, price_cents=price_cents, is_active=True)
         session.add(menu)
-        session.flush()  # génère menu.id dans la transaction
+        session.flush()  
 
         for item in products:
             session.add(MenuProduct(menu_id=menu.id, product_id=item.product_id, quantity=item.quantity))
@@ -230,7 +229,7 @@ def deactivate_menu_db(mid: int) -> Optional[dict]:
         return {"id": menu.id, "is_active": False}
 
 
-# --- Jours de fermeture ---
+# Jours de fermeture 
 
 def list_closures_db() -> list[dict]:
     with Session(engine) as session:
@@ -261,7 +260,7 @@ def delete_closure_db(closed_date: date) -> bool:
         return True
 
 
-# --- Réservations ---
+# Réservations
 
 def create_reservation_db(user_id: int, pickup_date: date, items: list) -> dict:
     with Session(engine) as session:

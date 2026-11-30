@@ -3,7 +3,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
-# --- Authentification & Utilisateurs ---
+# Authentification & Utilisateurs 
 
 class RegisterIn(BaseModel):
     username: str = Field(min_length=3, max_length=50)
@@ -45,7 +45,7 @@ class UserOut(BaseModel):
     is_blocked: bool
 
 
-# --- Produits ---
+# Produits
 
 class ProductCreate(BaseModel):
     name: str
@@ -74,7 +74,7 @@ class ProductOut(BaseModel):
     is_active: bool
 
 
-# --- Menus ---
+# Menus
 
 class MenuProductIn(BaseModel):
     product_id: int
@@ -95,7 +95,7 @@ class MenuCreate(BaseModel):
     availability: list[MenuAvailabilityIn] = []
 
 
-# --- Jours de fermeture ---
+# Jours de fermeture 
 
 class ClosureCreate(BaseModel):
     closed_date: date
@@ -107,7 +107,7 @@ class ClosureOut(BaseModel):
     reason: Optional[str] = None
 
 
-# --- Réservations ---
+# Réservations 
 
 class ReservationItemIn(BaseModel):
     product_id: Optional[int] = None
