@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 import hashlib
 import hmac
+import json
+from pathlib import Path
 import secrets
 import string
 from typing import Optional
@@ -8,11 +10,40 @@ from typing import Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+
 bearer_scheme = HTTPBearer()
 
+
+USERS_FILE = Path(__file__).parent / "users.json"
+
+
 users_db: list[dict] = []
-sessions_db: dict[str, int] = {}  
+sessions_db: dict[str, int] = {}  # token -> user_id
 _next_user_id: int = 1
+_last_loaded_mtime: float = 0.0
+
+
+def load_users() -> None:
+    """Charge les utilisateurs depuis users.json s'il a été créé ou modifié."""
+    global users_db, _next_user_id, _last_loaded_mtime
+    if not USERS_FILE.exists():
+        return
+    mtime = USERS_FILE.stat().st_mtime
+    if mtime <= _last_loaded_mtime:
+        return
+    users_db = json.loads(USERS_FILE.read_text(encoding="utf-8"))
+    _next_user_id = max((u["id"] for u in users_db), default=0) + 1
+    _last_loaded_mtime = mtime
+
+
+def save_users() -> None:
+    """Sauvegarde les utilisateurs dans users.json (avec mots de passe hachés uniquement)."""
+    global _last_loaded_mtime
+    USERS_FILE.write_text(json.dumps(users_db, indent=2, ensure_ascii=False), encoding="utf-8")
+    _last_loaded_mtime = USERS_FILE.stat().st_mtime
+
+
+load_users()
 
 
 def generate_random_password(length: int = 12) -> str:
@@ -36,6 +67,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def find_user_by_username(username: str) -> Optional[dict]:
+    load_users()
     for user in users_db:
         if user["username"] == username:
             return user
@@ -43,6 +75,7 @@ def find_user_by_username(username: str) -> Optional[dict]:
 
 
 def find_user_by_id(user_id: int) -> Optional[dict]:
+    load_users()
     for user in users_db:
         if user["id"] == user_id:
             return user
@@ -50,8 +83,9 @@ def find_user_by_id(user_id: int) -> Optional[dict]:
 
 
 def create_user(username: str, password: str, role: str = "user") -> dict:
-    """Crée un utilisateur en mémoire avec son mot de passe haché."""
+    """Crée un utilisateur avec son mot de passe haché et le persiste dans users.json."""
     global _next_user_id
+    load_users()
     user = {
         "id": _next_user_id,
         "username": username,
@@ -62,6 +96,7 @@ def create_user(username: str, password: str, role: str = "user") -> dict:
     }
     _next_user_id += 1
     users_db.append(user)
+    save_users()
     return user
 
 

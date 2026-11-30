@@ -12,6 +12,7 @@ from auth import (
     hash_password,
     require_active_user,
     require_admin,
+    save_users,
     verify_password,
 )
 from schemas import (
@@ -123,6 +124,7 @@ async def change_password(
             detail="Ancien mot de passe incorrect",
         )
     current_user["password_hash"] = hash_password(payload.new_password)
+    save_users()
     return {"message": "Mot de passe mis à jour"}
 
 
@@ -137,6 +139,7 @@ async def block_user(
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable")
     user["is_blocked"] = payload.is_blocked
+    save_users()
     return {"id": user["id"], "username": user["username"], "is_blocked": user["is_blocked"]}
 
 
